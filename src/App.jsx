@@ -46,7 +46,7 @@ export default function App() {
   }
 
   async function loadReadings(groupId) {
-    const { data, error } = await supabase.from("rain_readings").select("id,group_id,user_id,reading_date,amount_mm,created_at").eq("group_id", groupId).order("reading_date", { ascending: false }).limit(100);
+    const { data, error } = await supabase.from("rain_readings").select("id,group_id,user_id,reading_date,amount_mm,created_at,profiles(display_name)").eq("group_id", groupId).order("reading_date", { ascending: false }).limit(100);
     if (error) setMessage("Chargement des relevés : " + error.message);
     setReadings(data || []);
   }
