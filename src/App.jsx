@@ -8,6 +8,7 @@ const supabase = createClient(url, anonKey);
 export default function App() {
   const [session, setSession] = useState(null);
   const [profile, setProfile] = useState(null);
+  const [displayName, setDisplayName] = useState("");
   const [groups, setGroups] = useState([]);
   const [selectedGroup, setSelectedGroup] = useState("");
   const [readings, setReadings] = useState([]);
