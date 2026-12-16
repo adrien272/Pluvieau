@@ -46,10 +46,39 @@ export default function App() {
   }
 
   async function loadReadings(groupId) {
-    const { data, error } = await supabase.from("rain_readings").select("id,group_id,user_id,reading_date,amount_mm,created_at").eq("group_id", groupId).order("reading_date", { ascending: false }).limit(100); 
-    if (error) setMessage("Chargement des relevés : " + error.message);
-    setReadings(data || []);
+  const { data, error } = await supabase
+    .from("rain_readings")
+    .select("id,group_id,user_id,reading_date,amount_mm,created_at")
+    .eq("group_id", groupId)
+    .order("reading_date", { ascending: false })
+    .limit(100);
+
+  if (error) {
+    setMessage("Chargement des relevés : " + error.message);
+    setReadings([]);
+    return;
   }
+
+  const userIds = [...new Set((data || []).map(r => r.user_id).filter(Boolean))];
+
+  const { data: profiles, error: profileError } = await supabase
+    .from("profiles")
+    .select("id,display_name")
+    .in("id", userIds);
+
+  if (profileError) {
+    setMessage("Chargement des noms : " + profileError.message);
+  }
+
+  const names = Object.fromEntries(
+    (profiles || []).map(p => [p.id, p.display_name])
+  );
+
+  setReadings((data || []).map(r => ({
+    ...r,
+    display_name: names[r.user_id] || "Participant"
+  })));
+}
 
   async function signIn(e) {
     e.preventDefault(); setBusy(true); setMessage("");
