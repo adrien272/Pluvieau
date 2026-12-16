@@ -40,6 +40,7 @@ export default function App() {
     const { data: p, error: pe } = await supabase.from("profiles").select("id,email,display_name,is_admin").eq("id", session.user.id).maybeSingle();
     if (pe) setMessage("Profil : " + pe.message);
     setProfile(p);
+    const [displayName, setDisplayName] = useState("");
     const { data, error } = await supabase.from("rain_groups").select("id,name,created_at").order("created_at", { ascending: false });
     if (error) setMessage("Chargement des groupes : " + error.message);
     setGroups(data || []);
